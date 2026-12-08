@@ -1,0 +1,3 @@
+This Readme file encapsulates my entire Data Science portfolio for my Introduction to Data Science Class. The goal of the portfolio is to better my data science skills. Through my work in portfolios, I will practice key data science concepts such as data wrangling, tidying, visualizations, analysis, and more. The portfolio will rely on Python as the main coding language.  
+
+The goal of this portfolio is to gain a more wholistic understanding of the entire process of using data and what skills go along with being a data scientist. Ideally, the portfolio will be able to showcase my abilities to use these skills, while also giving me the opportunity to become a better data storyteller.
