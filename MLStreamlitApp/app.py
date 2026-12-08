@@ -10,11 +10,19 @@ import altair as alt
 from sklearn.metrics import mean_squared_error, r2_score
 import matplotlib.pyplot as plt
 
+#----------------------------------------------------------------------------------------------------------------------------------------------
+#Cleaning the page for visual appeal/convienience:
+#----------------------------------------------------------------------------------------------------------------------------------------------
+st.set_page_config(page_title="Ridge Regression Explorer", layout="wide")
+
+
 st.title("Machine Learning App")
 st.markdown("For this app, you can upload your own dataset, or use the default one. The default dataset is a dataset from Kaggle called 'Ecommerce Customer Behavior Dataset.' " \
 "The goal of the app is to test how well a machine learning model can predict a numeric outcome from any dataset")
 
+#----------------------------------------------------------------------------------------------------------------------------------------------
 # user input their own file or use default
+#----------------------------------------------------------------------------------------------------------------------------------------------
 options = ["Use default data", "Upload your own data"]
 choice = st.selectbox("Choose an option:", options, index=None, placeholder = "Select an option")
 
@@ -52,7 +60,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 #allowing the user to adjust the alpha level
 st.markdown("### Adjust the alpha level")
 
-st.markdown(f"""
+st.markdown("""
 **Changing the alpha level in a regression impacts how strict the model is:**
 * A **higher** alpha level means the model will be more strict.
 * A **lower** alpha level means the model will be more lenient and consider variables that have weaker evidence.
@@ -83,11 +91,11 @@ col1.metric("R² Score", f"{r2:.3f}")
 col2.metric("RMSE", f"{rmse:.2f}")
 
 # Plain-language explanations of each metric
-st.markdown(f"""
+st.markdown("""
 **What these metrics mean:**""")
-st.markdown(f""" **R² Score**: Measures the variation in **{target_column}** that the model successfully explains. A R² of **1.0** means stronger predictions, a **0** means the model is no better than guessing the average. The R^squared can be negative if the predicts worse than the average.""")
-st.markdown(f"""**RMSE**: Shows how much better or worse the model is at predicting actual values. To be more specific, it is the typical size of the model's prediction error, in the same units as the target.""")
-st.markdown(f"""
+st.markdown(""" **R² Score**: Measures the variation in **{target_column}** that the model successfully explains. A R² of **1.0** means stronger predictions, a **0** means the model is no better than guessing the average. The R^squared can be negative if the predicts worse than the average.""")
+st.markdown("""**RMSE**: Shows how much better or worse the model is at predicting actual values. To be more specific, it is the typical size of the model's prediction error, in the same units as the target.""")
+st.markdown("""
 * Low RMSE: The model's predictions are close to the actual ones.
 * High RMSE: The model's predictions are far off from the actual ones.
 """)
