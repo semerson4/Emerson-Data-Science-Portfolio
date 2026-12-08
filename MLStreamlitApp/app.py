@@ -57,11 +57,11 @@ st.markdown(f"""
 * A **higher** alpha level means the model will be more strict.
 * A **lower** alpha level means the model will be more lenient and consider variables that have weaker evidence.
 
-****Note**: An alpha level can be thought of as a bar set for convincing evidence when looking to see whether a variable is important in predicting the target. """)
+****Note**: An alpha level can be thought of as a bar set for convincing evidence when looking to see whether a variable is important in predicting the target. In ridge, alpha penalizes large coefficients, shrinking them toward zero """)
 
 alpha = st.select_slider(
     "Alpha level:",
-    options=[0.0, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0],
+    options=[0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0],
     value=1.0,)
 
 model = Ridge(alpha=alpha)
