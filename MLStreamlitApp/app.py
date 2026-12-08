@@ -85,8 +85,8 @@ col2.metric("RMSE", f"{rmse:.2f}")
 # Plain-language explanations of each metric
 st.markdown(f"""
 **What these metrics mean:**""")
-st.markdown(f""" **R² Score**: Measures the variation in **{target_column}** that the model successfully explains. A R² of **1.0** means stronger predictions, a **0** means the model is no better than guessing the average.""")
-st.markdown(f"""**RMSE**: Shows how much better or worse the model is at predicting actual values.""")
+st.markdown(f""" **R² Score**: Measures the variation in **{target_column}** that the model successfully explains. A R² of **1.0** means stronger predictions, a **0** means the model is no better than guessing the average. The R^squared can be negative if the predicts worse than the average.""")
+st.markdown(f"""**RMSE**: Shows how much better or worse the model is at predicting actual values. To be more specific, it is the typical size of the model's prediction error, in the same units as the target.""")
 st.markdown(f"""
 * Low RMSE: The model's predictions are close to the actual ones.
 * High RMSE: The model's predictions are far off from the actual ones.
@@ -106,7 +106,7 @@ scatter = (
         y=alt.Y("Predicted", title=f"Predicted {target_column}"),
         tooltip=["Actual", "Predicted"],))
 
-# Adding the red line of best fit (perfect predictions)
+# Adding the y=x line showing perfect predictions
 min_val = float(min(results_df["Actual"].min(), results_df["Predicted"].min()))
 max_val = float(max(results_df["Actual"].max(), results_df["Predicted"].max()))
 line_df = pd.DataFrame(
