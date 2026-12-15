@@ -1,11 +1,18 @@
+import os
+import streamlit as st
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
 #----------------------------------------------------------------------------------------------------------------------------------------------
 #Cleaning the page for visual appeal/convienience:
 #----------------------------------------------------------------------------------------------------------------------------------------------
-st.set_page_config(page_title="Ridge Regression Explorer", layout="wide")
+st.set_page_config(page_title="Unsupervised Learning App", layout="wide")
 
 
-st.title("Machine Learning App")
-st.markdown("For this app, you can upload your own dataset, or use the default one. The default dataset is a dataset from Kaggle called 'Ecommerce Customer Behavior Dataset.' " \
+st.title("Unsupervised Machine Learning App")
+st.markdown("For this app, you can upload your own dataset, or use the default one. The default dataset is a dataset from Kaggle called 'hi.' " \
 "The goal of the app is to test how well a machine learning model can predict a numeric outcome from any dataset")
 
 #----------------------------------------------------------------------------------------------------------------------------------------------
@@ -22,7 +29,7 @@ if choice is not None:
         else:
             st.stop()
     else:
-        csv_path = os.path.join(os.path.dirname(__file__), "eCommerce-dataset.csv")
+        csv_path = os.path.join(os.path.dirname(__file__), "facebook.csv")
         df_consumers = pd.read_csv(csv_path)
 else:
     st.stop()
@@ -30,3 +37,33 @@ else:
 #filtering so only numeric columns can be selected
 numeric_cols = df_consumers.select_dtypes(include="number").columns
 target_column = st.selectbox("Select a target column:", numeric_cols)
+
+
+#----------------------------------------------------------------------------------------------------------------------------------------------
+#K-Means Clustering
+#----------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+#----------------------------------------------------------------------------------------------------------------------------------------------
+#Heiarchical Clustering
+#----------------------------------------------------------------------------------------------------------------------------------------------
+
+#----------------------------------------------------------------------------------------------------------------------------------------------
+#PCA
+#----------------------------------------------------------------------------------------------------------------------------------------------
+#PCA can be sensitive to scale of variables, so start by scaling the data
+scaler = StandardScaler()
+X_std = scaler.fit_transform(X)
+
+#Finding PCA
+pca = PCA(n_components=3) #not sure if ill change components
+X_pca = pca.fit_transform(X_std)
+
+#Explained variance ratio and cumulative explained variance
+#idk if i actually want to keep both of these or if they are even helpful
+explained_variance = pca.explained_variance_ratio_
+print("Explained Variance Ratio:", explained_variance)
+print("Cumulative Explained Variance:", np.cumsum(explained_variance))
