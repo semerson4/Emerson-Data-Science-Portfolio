@@ -49,32 +49,54 @@ target_column = st.selectbox("Select a target column:", numeric_cols)
 
 #scale the data, since these methods are sensitive to the scale of variables
 scaler = StandardScaler()
-X_std = scaler.fit_transform(X_df)
+X_std = scaler.fit_transform(X)
+
+#tabs for each method
+tab_kmeans, tab_hier, tab_pca = st.tabs(["K-Means Clustering", "Hierarchical Clustering", "PCA"])
 #----------------------------------------------------------------------------------------------------------------------------------------------
 #K-Means Clustering
 #----------------------------------------------------------------------------------------------------------------------------------------------
 
+with tab_kmeans:
+    k = st.slider("Number of clusters (k)", 2, 10, 2, key="kmeans_k")
+    kmeans = KMeans(n_clusters=k, random_state=42)
+    clusters = kmeans.fit_predict(X_std)
 
+    #reduce the data to 2 dimensions for visualization
+    X_pca = PCA(n_components=2).fit_transform(X_std)
 
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for cluster_label in np.unique(clusters):
+        indices = clusters == cluster_label
+        ax.scatter(X_pca[indices, 0], X_pca[indices, 1], alpha=0.7, edgecolor="k", s=60,
+                   label=f"Cluster {cluster_label}")
+    ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="KMeans Clusters (via PCA)")
+    ax.legend()
+    ax.grid(True)
+    st.pyplot(fig)
+    st.write("Each dot is one row of the data, and its color is the cluster it was put in. "
+             "PCA squeezes the features into 2 dimensions so they can be plotted.")
 
+    #----- Choosing k -----
+    st.subheader("Choosing the number of clusters")
+    ks = range(2, 11)
+    wcss = []
+    silhouette_scores = []
+    for i in ks:
+        km = KMeans(n_clusters=i, random_state=42)
+        km.fit(X_std)
+        wcss.append(km.inertia_)
+        silhouette_scores.append(silhouette_score(X_std, km.labels_))
 
-#----------------------------------------------------------------------------------------------------------------------------------------------
-#Heiarchical Clustering
-#----------------------------------------------------------------------------------------------------------------------------------------------
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+    ax1.plot(ks, wcss, marker="o")
+    ax1.set(xlabel="Number of clusters (k)", ylabel="WCSS", title="Elbow Method")
+    ax1.grid(True)
+    ax2.plot(ks, silhouette_scores, marker="o", color="green")
+    ax2.set(xlabel="Number of clusters (k)", ylabel="Silhouette Score", title="Silhouette Score")
+    ax2.grid(True)
+    st.pyplot(fig)
+    st.write("**Elbow plot:** WCSS measures how spread out each cluster is. Look for the 'elbow', "
+             "where adding more clusters stops helping much.")
+    st.write("**Silhouette score:** measures how well separated the clusters are. Higher is better.")
 
-#----------------------------------------------------------------------------------------------------------------------------------------------
-#PCA
-#----------------------------------------------------------------------------------------------------------------------------------------------
-#PCA can be sensitive to scale of variables, so start by scaling the data
-scaler = StandardScaler()
-X_std = scaler.fit_transform(X)
-
-#Finding PCA
-pca = PCA(n_components=3) #not sure if ill change components
-X_pca = pca.fit_transform(X_std)
-
-#Explained variance ratio and cumulative explained variance
-#idk if i actually want to keep both of these or if they are even helpful
-explained_variance = pca.explained_variance_ratio_
-print("Explained Variance Ratio:", explained_variance)
-print("Cumulative Explained Variance:", np.cumsum(explained_variance))
