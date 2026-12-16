@@ -1,4 +1,4 @@
-Simply put, the purpose of this app is to _______. 
+Simply put, the purpose of this app allows users explore patterns in a dataset using k-means clustering, hierarchical clustering and PCA. Users choose the features and adjust each method's settings to see how similar rows group together and which features matter most to the main components.
 
 ------------------------------------------------------------------------------------
 **How to access the app**
@@ -44,6 +44,8 @@ Here are some references I used in research and while coding this app:
 **Link to the default data set accessed:**
 
 Facebook: https://www.kaggle.com/datasets/dileeppatchaone/facebook-metrics-dataset-of-cosmetic-brand
+
+**I highly recommend using the datset below for interesting results
 Sleep: https://www.kaggle.com/datasets/uom190346a/sleep-and-health-metrics
 
 ------------------------------------------------------------------------------------
