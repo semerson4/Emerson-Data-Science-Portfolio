@@ -15,17 +15,16 @@ st.set_page_config(page_title="Unsupervised Learning App", layout="wide")
 
 
 st.title("Unsupervised Machine Learning App")
-st.markdown("For this app, you can upload your own dataset, or use the default one. The default dataset is a dataset from Kaggle called 'hi.' " \
+st.markdown("For this app, you can upload your own dataset, or use the default one. The default dataset is a dataset from Kaggle called 'Facebook Metrics Dataset.' " \
 "The goal of the app is to test how well a machine learning model can predict a numeric outcome from any dataset")
 
 
 st.markdown(
     "Upload a CSV or use the sample dataset, then pick the columns to analyze. "
-    "The app looks for **groups of similar rows** (k-means and hierarchical clustering) "
-    "and **summarizes many columns with a few** (PCA). No target column is needed."
-)
+    "The app looks for **groups of similar rows** (for k-means and hierarchical clustering) "
+    "and summarizes many columns with a few (for PCA). No target column is needed.")
 #----------------------------------------------------------------------------------------------------------------------------------------------
-# user input their own file or use default
+# User input their own file or use default
 #----------------------------------------------------------------------------------------------------------------------------------------------
 options = ["Use default data", "Upload your own data"]
 choice = st.selectbox("Choose an option:", options, index=None, placeholder = "Select an option")
@@ -43,16 +42,26 @@ if choice is not None:
 else:
     st.stop()
 
-#filtering so only numeric columns can be selected
-numeric_cols = df_consumers.select_dtypes(include="number").columns
-target_column = st.selectbox("Select a target column:", numeric_cols)
+#Filtering so only numeric columns can be selected
+numeric_cols = df_consumers.select_dtypes(include="number").dropna(axis=1, how="all").columns.tolist()
+features = st.multiselect("Select feature columns:", numeric_cols, default=numeric_cols)
 
-#scale the data, since these methods are sensitive to the scale of variables
+if len(features) < 2:
+    st.warning("Select at least 2 features.")
+    st.stop()
+
+X_df = df_consumers[features].dropna()
+if len(X_df.drop_duplicates()) < 11:
+    st.warning("These features need at least 11 different complete rows.")
+    st.stop()
+
+#Scale the data, since these methods are sensitive to the scale of variables
 scaler = StandardScaler()
-X_std = scaler.fit_transform(X)
+X_std = scaler.fit_transform(X_df)
 
-#tabs for each method
+#Tabs for each method
 tab_kmeans, tab_hier, tab_pca = st.tabs(["K-Means Clustering", "Hierarchical Clustering", "PCA"])
+
 #----------------------------------------------------------------------------------------------------------------------------------------------
 #K-Means Clustering
 #----------------------------------------------------------------------------------------------------------------------------------------------
@@ -77,7 +86,7 @@ with tab_kmeans:
     st.write("Each dot is one row of the data, and its color is the cluster it was put in. "
              "PCA squeezes the features into 2 dimensions so they can be plotted.")
 
-    #----- Choosing k -----
+    #Choosing k 
     st.subheader("Choosing the number of clusters")
     ks = range(2, 11)
     wcss = []
@@ -114,7 +123,7 @@ with tab_hier:
     k = st.slider("Number of clusters (k)", 2, 10, 4, key="hier_k")
     method = st.selectbox("Linkage method", ["ward", "complete", "average", "single"])
 
-    #----- Dendrogram -----
+    #Dendrogram
     Z = linkage(X_hier, method=method)
     fig, ax = plt.subplots(figsize=(12, 5))
     dendrogram(Z, truncate_mode="lastp", p=30, ax=ax)
@@ -123,7 +132,7 @@ with tab_hier:
     st.write("The dendrogram shows which rows are merged together, from the bottom up. The higher two "
              "branches join, the more different they are. Only the last 30 groups are shown.")
 
-    #----- Clusters -----
+    #Clusters
     agg = AgglomerativeClustering(n_clusters=k, linkage=method)
     cluster_labels = agg.fit_predict(X_hier)
 
@@ -136,7 +145,7 @@ with tab_hier:
     st.pyplot(fig)
     st.write("Each dot is one row, colored by its cluster.")
 
-    #----- Choosing k -----
+    #Choosing k 
     st.subheader("Choosing the number of clusters")
     k_range = range(2, 11)
     sil_scores = []
@@ -151,7 +160,7 @@ with tab_hier:
     st.pyplot(fig)
     st.write("A higher silhouette score means the clusters are better separated.")
 
-    #----------------------------------------------------------------------------------------------------------------------------------------------
+#----------------------------------------------------------------------------------------------------------------------------------------------
 #PCA
 #----------------------------------------------------------------------------------------------------------------------------------------------
 with tab_pca:
@@ -166,30 +175,30 @@ pca = PCA(n_components=n)
 X_pca = pca.fit_transform(X_std)
 
 #Explained variance ratio and cumulative explained variance
-
 explained = pca.explained_variance_ratio_ * 100
-    components = np.arange(1, n + 1)
+components = np.arange(1, n + 1)
 
-    fig, ax = plt.subplots(figsize=(8, 5))
-    ax.bar(components, explained, color="steelblue", label="Individual Variance")
-    ax.plot(components, np.cumsum(explained), marker="o", color="darkorange", label="Cumulative Variance")
-    ax.set(xlabel="Principal Component", ylabel="Variance Explained (%)", title="PCA Variance Explained", ylim=(0, 105))
-    ax.legend()
-    st.pyplot(fig)
-    st.write(f"Each bar is the share of the information (variance) one component keeps. The line is the running "
-             f"total: these {n} components keep {explained.sum():.1f}%.")
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.bar(components, explained, color="steelblue", label="Individual Variance")
+ax.plot(components, np.cumsum(explained), marker="o", color="darkorange", label="Cumulative Variance")
+ax.set(xlabel="Principal Component", ylabel="Variance Explained (%)", title="PCA Variance Explained", ylim=(0, 105))
+ax.legend()
+st.pyplot(fig)
+st.write(f"Each bar is the share of the information (variance) one component keeps. The line is the running "
+            f"total: these {n} components keep {explained.sum():.1f}%.")
 
-    #----- Scatter plot -----
-    fig, ax = plt.subplots(figsize=(8, 5))
-    ax.scatter(X_pca[:, 0], X_pca[:, 1], alpha=0.7, edgecolor="k", s=60)
-    ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="PCA: 2D Projection")
-    ax.grid(True)
-    st.pyplot(fig)
-    st.write("Rows that are close together have similar values, based on the first 2 components.")
+#Scatter plot
+fig, ax = plt.subplots(figsize=(8, 5))
+ax.scatter(X_pca[:, 0], X_pca[:, 1], alpha=0.7, edgecolor="k", s=60)
+ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="PCA: 2D Projection")
+ax.grid(True)
+st.pyplot(fig)
+st.write("Rows that are close together have similar values, based on the first 2 components.")
 
- loadings_df = pd.DataFrame(pca.components_[:2].T, columns=["PC1", "PC2"], index=X_df.columns)
-    fig, ax = plt.subplots(figsize=(8, max(4, len(loadings_df) * 0.4)))
-    loadings_df.plot.barh(ax=ax)
-    ax.set(xlabel="Loading", title="PCA Loadings")
-    st.pyplot(fig)
-    st.write("Loadings show how much each feature contributes to a component. Longer bars matter more.")
+#Loadings (weights of original features)
+loadings_df = pd.DataFrame(pca.components_[:2].T, columns=["PC1", "PC2"], index=X_df.columns)
+fig, ax = plt.subplots(figsize=(8, max(4, len(loadings_df) * 0.4)))
+loadings_df.plot.barh(ax=ax)
+ax.set(xlabel="Loading", title="PCA Loadings")
+st.pyplot(fig)
+st.write("Loadings show how much each feature contributes to a component. Longer bars matter more.")
