@@ -100,3 +100,53 @@ with tab_kmeans:
              "where adding more clusters stops helping much.")
     st.write("**Silhouette score:** measures how well separated the clusters are. Higher is better.")
 
+#----------------------------------------------------------------------------------------------------------------------------------------------
+#Heiarchical Clustering
+#----------------------------------------------------------------------------------------------------------------------------------------------
+
+with tab_hier:
+    #very large datasets can crash the app, so use a random sample
+    X_hier = X_std
+    if len(X_hier) > 2000:
+        X_hier = X_std[X_df.reset_index(drop=True).sample(2000, random_state=42).index]
+        st.info("Using a random sample of 2,000 rows.")
+
+    k = st.slider("Number of clusters (k)", 2, 10, 4, key="hier_k")
+    method = st.selectbox("Linkage method", ["ward", "complete", "average", "single"])
+
+    #----- Dendrogram -----
+    Z = linkage(X_hier, method=method)
+    fig, ax = plt.subplots(figsize=(12, 5))
+    dendrogram(Z, truncate_mode="lastp", p=30, ax=ax)
+    ax.set(title="Hierarchical Clustering Dendrogram", xlabel="Rows (group size in parentheses)", ylabel="Distance")
+    st.pyplot(fig)
+    st.write("The dendrogram shows which rows are merged together, from the bottom up. The higher two "
+             "branches join, the more different they are. Only the last 30 groups are shown.")
+
+    #----- Clusters -----
+    agg = AgglomerativeClustering(n_clusters=k, linkage=method)
+    cluster_labels = agg.fit_predict(X_hier)
+
+    X_pca = PCA(n_components=2).fit_transform(X_hier)
+    fig, ax = plt.subplots(figsize=(8, 5))
+    scatter = ax.scatter(X_pca[:, 0], X_pca[:, 1], c=cluster_labels, cmap="viridis", s=60, edgecolor="k", alpha=0.7)
+    ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="Agglomerative Clustering (via PCA)")
+    ax.legend(*scatter.legend_elements(), title="Clusters")
+    ax.grid(True)
+    st.pyplot(fig)
+    st.write("Each dot is one row, colored by its cluster.")
+
+    #----- Choosing k -----
+    st.subheader("Choosing the number of clusters")
+    k_range = range(2, 11)
+    sil_scores = []
+    for i in k_range:
+        labels = AgglomerativeClustering(n_clusters=i, linkage=method).fit_predict(X_hier)
+        sil_scores.append(silhouette_score(X_hier, labels))
+
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.plot(k_range, sil_scores, marker="o")
+    ax.set(xlabel="Number of Clusters (k)", ylabel="Average Silhouette Score", title="Silhouette Analysis")
+    ax.grid(True, alpha=0.3)
+    st.pyplot(fig)
+    st.write("A higher silhouette score means the clusters are better separated.")
