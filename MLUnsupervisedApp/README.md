@@ -15,14 +15,23 @@ Use this link: https://emerson-data-science-portfolio-zneyhhdgm5zczjdraqztwc.str
 ----------
 
 **Libraries needed with versions:**
-* streamlit==1.48.0
-* refill
-* refill
-* refill
+* streamlit
+* pandas
+* numpy
+* scikit-learn
+* scipy
+* matplotlib
 
-**Model Used:** -----
+**Models and Hyperparameters Used:**
 
-**Hyperparameter:** -----
+Model: K-Means Clustering
+Hyperparameter: The number of clusters (k) slider, 2-10. The elbow plot and silhouette scores help the user choose a value.
+
+Model: Hierarchical Clustering (agglomerative)
+Hyperparameters: The number of clusters (k) slider, 2-10, and the linkage method dropdown (ward, complete, average or single). The dendrogram and silhouette scores help the user compare choices.
+
+Model: Principal Component Analysis (PCA)
+Hyperparameter: The number of components slider. The variance explained plot shows how much information is kept.
 
 ------------------------------------------------------------------------------------
 **References**
