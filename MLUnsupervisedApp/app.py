@@ -150,3 +150,46 @@ with tab_hier:
     ax.grid(True, alpha=0.3)
     st.pyplot(fig)
     st.write("A higher silhouette score means the clusters are better separated.")
+
+    #----------------------------------------------------------------------------------------------------------------------------------------------
+#PCA
+#----------------------------------------------------------------------------------------------------------------------------------------------
+with tab_pca:
+    max_components = min(X_std.shape)
+    if max_components > 2:
+        n = st.slider("Number of components", 2, max_components, 2)
+    else:
+        n = 2
+
+#Finding PCA
+pca = PCA(n_components=n)
+X_pca = pca.fit_transform(X_std)
+
+#Explained variance ratio and cumulative explained variance
+
+explained = pca.explained_variance_ratio_ * 100
+    components = np.arange(1, n + 1)
+
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.bar(components, explained, color="steelblue", label="Individual Variance")
+    ax.plot(components, np.cumsum(explained), marker="o", color="darkorange", label="Cumulative Variance")
+    ax.set(xlabel="Principal Component", ylabel="Variance Explained (%)", title="PCA Variance Explained", ylim=(0, 105))
+    ax.legend()
+    st.pyplot(fig)
+    st.write(f"Each bar is the share of the information (variance) one component keeps. The line is the running "
+             f"total: these {n} components keep {explained.sum():.1f}%.")
+
+    #----- Scatter plot -----
+    fig, ax = plt.subplots(figsize=(8, 5))
+    ax.scatter(X_pca[:, 0], X_pca[:, 1], alpha=0.7, edgecolor="k", s=60)
+    ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="PCA: 2D Projection")
+    ax.grid(True)
+    st.pyplot(fig)
+    st.write("Rows that are close together have similar values, based on the first 2 components.")
+
+ loadings_df = pd.DataFrame(pca.components_[:2].T, columns=["PC1", "PC2"], index=X_df.columns)
+    fig, ax = plt.subplots(figsize=(8, max(4, len(loadings_df) * 0.4)))
+    loadings_df.plot.barh(ax=ax)
+    ax.set(xlabel="Loading", title="PCA Loadings")
+    st.pyplot(fig)
+    st.write("Loadings show how much each feature contributes to a component. Longer bars matter more.")
