@@ -14,7 +14,7 @@ Use this link: https://emerson-data-science-portfolio-zneyhhdgm5zczjdraqztwc.str
 **Link to deployed app:** 
 ----------
 
-**Libraries needed with versions:**
+**Libraries needed:**
 * streamlit
 * pandas
 * numpy
@@ -22,7 +22,9 @@ Use this link: https://emerson-data-science-portfolio-zneyhhdgm5zczjdraqztwc.str
 * scipy
 * matplotlib
 
-**Models and Hyperparameters Used:**
+------------------------------------------------------------------------------------
+**Models and Hyperparameters Used**
+------------------------------------------------------------------------------------
 
 Model: K-Means Clustering
 Hyperparameter: The number of clusters (k) slider, 2-10. The elbow plot and silhouette scores help the user choose a value.
