@@ -47,7 +47,7 @@ Here are some references I used in research and while coding this app:
 
 Facebook: https://www.kaggle.com/datasets/dileeppatchaone/facebook-metrics-dataset-of-cosmetic-brand
 
-**I highly recommend using the datset below for interesting results
-Sleep: https://www.kaggle.com/datasets/uom190346a/sleep-and-health-metrics
+**I highly recommend using this datset for interesting results: 
+https://www.kaggle.com/datasets/uom190346a/sleep-and-health-metrics
 
 ------------------------------------------------------------------------------------
