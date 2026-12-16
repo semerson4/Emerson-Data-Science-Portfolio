@@ -62,6 +62,11 @@ X_std = scaler.fit_transform(X_df)
 #Tabs for each method
 tab_kmeans, tab_hier, tab_pca = st.tabs(["K-Means Clustering", "Hierarchical Clustering", "PCA"])
 
+#graphs a little smaller so they aren't so large
+def show_plot(fig):
+    left, middle, right = st.columns([1, 3, 1])
+    middle.pyplot(fig)
+
 #----------------------------------------------------------------------------------------------------------------------------------------------
 #K-Means Clustering
 #----------------------------------------------------------------------------------------------------------------------------------------------
@@ -82,7 +87,7 @@ with tab_kmeans:
     ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="KMeans Clusters (via PCA)")
     ax.legend()
     ax.grid(True)
-    st.pyplot(fig)
+    show_plot(fig)
     st.write("Each dot is one row of the data, and its color is the cluster it was put in. "
              "PCA squeezes the features into 2 dimensions so they can be plotted.")
 
@@ -104,7 +109,7 @@ with tab_kmeans:
     ax2.plot(ks, silhouette_scores, marker="o", color="green")
     ax2.set(xlabel="Number of clusters (k)", ylabel="Silhouette Score", title="Silhouette Score")
     ax2.grid(True)
-    st.pyplot(fig)
+    show_plot(fig)
     st.write("**Elbow plot:** WCSS measures how spread out each cluster is. Look for the 'elbow', "
              "where adding more clusters stops helping much.")
     st.write("**Silhouette score:** measures how well separated the clusters are. Higher is better.")
@@ -128,7 +133,7 @@ with tab_hier:
     fig, ax = plt.subplots(figsize=(12, 5))
     dendrogram(Z, truncate_mode="lastp", p=30, ax=ax)
     ax.set(title="Hierarchical Clustering Dendrogram", xlabel="Rows (group size in parentheses)", ylabel="Distance")
-    st.pyplot(fig)
+    show_plot(fig)
     st.write("The dendrogram shows which rows are merged together, from the bottom up. The higher two "
              "branches join, the more different they are. Only the last 30 groups are shown.")
 
@@ -142,7 +147,7 @@ with tab_hier:
     ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="Agglomerative Clustering (via PCA)")
     ax.legend(*scatter.legend_elements(), title="Clusters")
     ax.grid(True)
-    st.pyplot(fig)
+    show_plot(fig)
     st.write("Each dot is one row, colored by its cluster.")
 
     #Choosing k 
@@ -157,7 +162,7 @@ with tab_hier:
     ax.plot(k_range, sil_scores, marker="o")
     ax.set(xlabel="Number of Clusters (k)", ylabel="Average Silhouette Score", title="Silhouette Analysis")
     ax.grid(True, alpha=0.3)
-    st.pyplot(fig)
+    show_plot(fig)
     st.write("A higher silhouette score means the clusters are better separated.")
 
 #----------------------------------------------------------------------------------------------------------------------------------------------
@@ -183,7 +188,7 @@ ax.bar(components, explained, color="steelblue", label="Individual Variance")
 ax.plot(components, np.cumsum(explained), marker="o", color="darkorange", label="Cumulative Variance")
 ax.set(xlabel="Principal Component", ylabel="Variance Explained (%)", title="PCA Variance Explained", ylim=(0, 105))
 ax.legend()
-st.pyplot(fig)
+show_plot(fig)
 st.write(f"Each bar is the share of the information (variance) one component keeps. The line is the running "
             f"total: these {n} components keep {explained.sum():.1f}%.")
 
@@ -192,7 +197,7 @@ fig, ax = plt.subplots(figsize=(8, 5))
 ax.scatter(X_pca[:, 0], X_pca[:, 1], alpha=0.7, edgecolor="k", s=60)
 ax.set(xlabel="Principal Component 1", ylabel="Principal Component 2", title="PCA: 2D Projection")
 ax.grid(True)
-st.pyplot(fig)
+show_plot(fig)
 st.write("Rows that are close together have similar values, based on the first 2 components.")
 
 #Loadings (weights of original features)
@@ -200,5 +205,5 @@ loadings_df = pd.DataFrame(pca.components_[:2].T, columns=["PC1", "PC2"], index=
 fig, ax = plt.subplots(figsize=(8, max(4, len(loadings_df) * 0.4)))
 loadings_df.plot.barh(ax=ax)
 ax.set(xlabel="Loading", title="PCA Loadings")
-st.pyplot(fig)
-st.write("Loadings show how much each feature contributes to a component. Longer bars matter more.")
+show_plot(fig)
+st.write("Loadings show how much each feature contributes to a component, longer bars matter more.")
