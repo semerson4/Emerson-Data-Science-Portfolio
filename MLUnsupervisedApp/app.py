@@ -1,10 +1,13 @@
 import os
-import streamlit as st
-import pandas as pd
-from sklearn.preprocessing import StandardScaler
-from sklearn.decomposition import PCA
 import matplotlib.pyplot as plt
-
+import numpy as np
+import pandas as pd
+import streamlit as st
+from scipy.cluster.hierarchy import dendrogram, linkage
+from sklearn.cluster import AgglomerativeClustering, KMeans
+from sklearn.decomposition import PCA
+from sklearn.metrics import silhouette_score
+from sklearn.preprocessing import StandardScaler
 #----------------------------------------------------------------------------------------------------------------------------------------------
 #Cleaning the page for visual appeal/convienience:
 #----------------------------------------------------------------------------------------------------------------------------------------------
@@ -15,6 +18,12 @@ st.title("Unsupervised Machine Learning App")
 st.markdown("For this app, you can upload your own dataset, or use the default one. The default dataset is a dataset from Kaggle called 'hi.' " \
 "The goal of the app is to test how well a machine learning model can predict a numeric outcome from any dataset")
 
+
+st.markdown(
+    "Upload a CSV or use the sample dataset, then pick the columns to analyze. "
+    "The app looks for **groups of similar rows** (k-means and hierarchical clustering) "
+    "and **summarizes many columns with a few** (PCA). No target column is needed."
+)
 #----------------------------------------------------------------------------------------------------------------------------------------------
 # user input their own file or use default
 #----------------------------------------------------------------------------------------------------------------------------------------------
@@ -38,7 +47,9 @@ else:
 numeric_cols = df_consumers.select_dtypes(include="number").columns
 target_column = st.selectbox("Select a target column:", numeric_cols)
 
-
+#scale the data, since these methods are sensitive to the scale of variables
+scaler = StandardScaler()
+X_std = scaler.fit_transform(X_df)
 #----------------------------------------------------------------------------------------------------------------------------------------------
 #K-Means Clustering
 #----------------------------------------------------------------------------------------------------------------------------------------------
