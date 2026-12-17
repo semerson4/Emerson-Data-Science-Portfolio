@@ -11,6 +11,9 @@ The purpose of this project is to practice and get better at coding tidy data te
 **Project 3: Machine Learning Project**
 The purpose of this project is to practice machine learning techniques in python, while also deepening understanding of hyperparameters. It is able to contribute to my portfolio because machine learning is a big subset of data science, and this app is beneficial to my understanding of the topic.
 
+**Project 4: Unsupervised Machine Learning Project**
+This app's purpose is to practice unsupervised techniques, how to apply, and interpret them. It uses k-means clustering, hierarchical  clustering and PCA on a dataset. It wraps up my wholistic view of data science from this semester.
+
 
 Personal Details:
 
